@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>反対ことばゲーム</title>
+<style>
+body { font-family: sans-serif; text-align: center; padding: 20px; }
+button { display: block; margin: 10px auto; padding: 10px; width: 80%; font-size: 18px; }
+#result { font-size: 20px; margin-top: 20px; }
+</style>
+</head>
+<body>
+<h2>反対の動詞をえらびましょう</h2>
+<div id="question"></div>
+<div id="choices"></div>
+<div id="result"></div>
+<button id="nextBtn" onclick="nextQuestion()" style="display:none;">つぎへ</button>
+
+<script>
+const pairs = {
+"あげます":"もらいます",
+"もらいます":"あげます",
+"おきます":"ねます",
+"ねます":"おきます",
+"たちます":"すわります",
+"すわります":"たちます",
+"のります":"おります",
+"おります":"のります",
+"ならいます":"おしえます",
+"おしえます":"ならいます",
+"かします":"かります",
+"かります":"かします",
+"はいります":"でます",
+"でます":"はいります",
+"つけます":"けします",
+"けします":"つけます",
+"あけます":"しめます",
+"しめます":"あけます",
+"うります":"かいます",
+"かいます":"うります",
+"おわります":"はじめます",
+"はじめます":"おわります"
+};
+
+let verbs = Object.keys(pairs);
+
+// 動詞をランダム順にし、ペアが連続しないようにする
+function shuffleVerbs() {
+  let shuffled;
+  let valid = false;
+
+  while (!valid) {
+    shuffled = [...verbs].sort(() => Math.random() - 0.5);
+    valid = true;
+
+    for (let i = 0; i < shuffled.length - 1; i++) {
+      if (pairs[shuffled[i]] === shuffled[i + 1]) {
+        valid = false;
+        break;
+      }
+    }
+  }
+
+  verbs = shuffled;
+}
+
+shuffleVerbs();
+let current = 0;
+let score = 0;
+let retry = false;
+
+function shuffle(array) {
+  return array.sort(() => Math.random() - 0.5);
+}
+
+function loadQuestion() {
+  retry = false;
+  document.getElementById("result").innerText = "";
+  document.getElementById("nextBtn").style.display = "none";
+
+  const verb = verbs[current];
+  document.getElementById("question").innerHTML = `<h3>${verb}</h3>`;
+
+  let options = [pairs[verb]];
+  while (options.length < 4) {
+    let randomVerb = verbs[Math.floor(Math.random() * verbs.length)];
+    if (!options.includes(randomVerb) && randomVerb !== verb) {
+      options.push(randomVerb);
+    }
+  }
+
+  options = shuffle(options);
+
+  const choicesDiv = document.getElementById("choices");
+  choicesDiv.innerHTML = "";
+  options.forEach(option => {
+    let btn = document.createElement("button");
+    btn.innerText = option;
+    btn.onclick = () => checkAnswer(option);
+    choicesDiv.appendChild(btn);
+  });
+}
+
+function checkAnswer(selected) {
+  const correct = pairs[verbs[current]];
+  if (selected === correct) {
+    document.getElementById("result").innerText = "せいかい！";
+    score++;
+    document.getElementById("nextBtn").style.display = "block";
+  } else {
+    if (!retry) {
+      document.getElementById("result").innerText = "ちがいます。もういちど！";
+      retry = true;
+    } else {
+      document.getElementById("result").innerText = `ざんねん。正解は ${correct} です。`;
+      document.getElementById("nextBtn").style.display = "block";
+    }
+  }
+}
+
+function nextQuestion() {
+  current++;
+  if (current < verbs.length) {
+    loadQuestion();
+  } else {
+    document.getElementById("question").innerHTML = "<h3>ゲームおわり！</h3>";
+    document.getElementById("choices").innerHTML = "";
+    document.getElementById("result").innerText = `せいかい：${score} / ${verbs.length}`;
+    document.getElementById("nextBtn").style.display = "none";
+  }
+}
+
+loadQuestion();
+</script>
+</body>
+</html>
